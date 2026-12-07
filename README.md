@@ -30,11 +30,12 @@ Use **↓** para curtos primeiro ou **↑** para longos primeiro. O ícone do Tu
 | **Reorganizar com um clique** | Reaplica a última regra sem precisar trocar entre curtos e longos. |
 | **Adicionou enquanto assistia?** | Detecta a entrada de novos vídeos na fila lateral e organiza com a regra salva, sem recarregar o vídeo. |
 | **Recomendado interessante?** | O botão **+ Mais tarde** salva o vídeo na sua conta com um clique, usando o comando nativo do YouTube. |
+| **Marcar o que assistiu** | Ao chegar à metade de um vídeo, dá like automaticamente; a opção pode ser desligada no painel. |
 | **Também enquanto você assiste** | Funciona na playlist lateral dos vídeos abertos com `list=WL`. |
 | **Controles simples** | Ícone para reorganizar, duas setas, ✓ verde ou × vermelho e Removidos, em uma única linha. |
 | **Removeu sem querer?** | Abra Removidos no mesmo painel, reconheça o vídeo pela miniatura, título e canal e use Restaurar para devolvê-lo à sua conta. |
 | **Progresso visível** | Exibe estimativa de tempo e bloqueia a página durante a organização, mantendo o vídeo e seus controles disponíveis. |
-| **Trabalho só quando necessário** | Encerra o processamento ao terminar. Durante a reprodução, observa somente entradas e saídas de itens da fila, sem verificações periódicas. |
+| **Trabalho só quando necessário** | Encerra o processamento ao terminar. Durante a reprodução, acompanha eventos do vídeo e alterações relevantes da fila, sem verificações periódicas. |
 
 O tempo depende do tamanho da lista e das respostas do YouTube. Vídeos sem duração identificável ficam no final. É necessário estar conectado à sua conta do YouTube.
 
@@ -55,6 +56,8 @@ O tempo depende do tamanho da lista e das respostas do YouTube. Vídeos sem dura
 A distribuição é por ZIP; a extensão ainda não está nas lojas dos navegadores. **Não é necessário instalar Node.js, dependências ou um servidor para usar.** As atualizações também são manuais: substitua os arquivos na pasta instalada, clique em **Recarregar** no cartão da extensão e recarregue o YouTube.
 
 ## Assistiu? Você pode manter ou remover
+
+**Curtir vídeos automaticamente** vem ativado e pode ser desligado no painel da extensão. Quando a reprodução chega a 50% da duração em uma página de vídeo do YouTube, o TubeOrder dá like para ajudar você a reconhecer o vídeo depois. Isso também vale para vídeos fora do Assistir mais tarde e para vídeos retomados ou avançados até a metade. Se já houver like ou dislike, a avaliação é mantida. Você pode mudar sua avaliação quando quiser. Anúncios e transmissões ao vivo não acionam o recurso.
 
 Para remover quando quiser, use **Remover** em cada item do Assistir mais tarde, junto ao botão **Bloquear** quando o CanalNonGrato estiver instalado. O comando usa o próprio YouTube e só anuncia sucesso depois da confirmação do servidor e da atualização da lista. Também funciona com a remoção automática desligada.
 

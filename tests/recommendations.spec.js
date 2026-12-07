@@ -92,7 +92,11 @@ test('clique duplo e cards duplicados geram apenas uma inclusão',async()=>{
 
 test('preflight recusa um card reciclado ou marcado como assistido antes do clique',async()=>{
   const page=await open();
-  await card(page,'reco0000001').evaluate(row=>{row.componentProps.data().contentImage.thumbnailViewModel.overlays=[{thumbnailBottomOverlayViewModel:{progressBar:{thumbnailOverlayProgressBarViewModel:{startPercent:80}}}}];});
+  await card(page,'reco0000001').evaluate(row=>{
+    row.querySelector('.tubeorder-save').addEventListener('pointerdown',()=>{
+      row.componentProps.data().contentImage.thumbnailViewModel.overlays=[{thumbnailBottomOverlayViewModel:{progressBar:{thumbnailOverlayProgressBarViewModel:{startPercent:80}}}}];
+    },{once:true});
+  });
   await button(page,'reco0000001').click();
   await expect(page.locator('#tubeorder-action-result')).toContainText('Nenhum pedido de inclusão');
   expect(await page.evaluate(()=>fixtureSaveCalls)).toEqual([]);

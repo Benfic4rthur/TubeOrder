@@ -11,7 +11,7 @@
 </head>
 <body>
   <main id="app"></main>
-  <section class="settings" aria-label="Preferências do Assistir mais tarde">
+  <section class="settings" aria-label="Preferências da extensão">
     <label class="cleanup-option" for="remove-watched">
       <input id="remove-watched" type="checkbox" checked disabled aria-label="Remover vídeos assistidos" aria-describedby="remove-watched-description remove-watched-scope">
       <span>
@@ -21,6 +21,14 @@
       </span>
     </label>
     <p id="remove-watched-error" class="setting-error" role="status" aria-live="polite" hidden></p>
+    <label class="cleanup-option" for="auto-like">
+      <input id="auto-like" type="checkbox" checked disabled aria-describedby="auto-like-description">
+      <span>
+        <strong>Curtir vídeos automaticamente</strong>
+        <small id="auto-like-description">Ao chegar à metade de um vídeo no YouTube, dá um like. Você pode mudar sua avaliação depois.</small>
+      </span>
+    </label>
+    <p id="auto-like-error" class="setting-error" role="status" aria-live="polite" hidden></p>
   </section>
   <footer id="open-section" hidden>
     <button id="open-playlist" type="button">Abrir Assistir mais tarde <span aria-hidden="true">↗</span></button>

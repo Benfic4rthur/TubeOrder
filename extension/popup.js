@@ -8,6 +8,8 @@
   const openSection = document.getElementById("open-section");
   const removeWatched = document.getElementById("remove-watched");
   const removeWatchedError = document.getElementById("remove-watched-error");
+  const autoLike = document.getElementById("auto-like");
+  const autoLikeError = document.getElementById("auto-like-error");
   const inactive = {
     available: false, busy: false, phase: "idle", count: 0, total: null,
     moved: 0, moves: 0, order: null,
@@ -84,6 +86,35 @@
     }
   });
 
+  async function setupAutoLike() {
+    let savedValue = true;
+    try {
+      const saved = await chrome.storage.local.get("autoLike");
+      savedValue = typeof saved.autoLike === "boolean" ? saved.autoLike : true;
+      autoLike.checked = savedValue;
+      autoLike.disabled = false;
+    } catch {
+      autoLike.indeterminate = true;
+      autoLikeError.textContent = "Não consegui carregar esta opção. Feche e abra o popup para tentar novamente.";
+      autoLikeError.hidden = false;
+    }
+    autoLike.addEventListener("change", async () => {
+      const chosen = autoLike.checked;
+      autoLike.disabled = true;
+      autoLikeError.hidden = true;
+      try {
+        await chrome.storage.local.set({ autoLike: chosen });
+        savedValue = chosen;
+      } catch {
+        autoLike.checked = savedValue;
+        autoLikeError.textContent = "Não consegui salvar. A opção anterior foi mantida.";
+        autoLikeError.hidden = false;
+      } finally {
+        autoLike.disabled = false;
+      }
+    });
+  }
+
   document.getElementById("open-playlist").addEventListener("click", async () => {
     await chrome.tabs.create({ url: "https://www.youtube.com/playlist?list=WL" });
     window.close();
@@ -91,6 +122,7 @@
 
   render({ ...inactive, message: "Conectando ao YouTube…", detail: "" });
   void loadCleanupPreference();
+  void setupAutoLike();
   chrome.tabs.query({ active: true, currentWindow: true }).then(tabs => {
     tabId = tabs[0]?.id ?? null;
     if (tabId === null) render(inactive);
