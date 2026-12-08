@@ -94,8 +94,13 @@
   function readDuration(row) {
     const overlays = row.querySelectorAll("ytd-thumbnail-overlay-time-status-renderer, .yt-badge-shape__text, yt-thumbnail-badge-view-model");
     for (const overlay of overlays) {
-      const duration = parseDuration(overlay.textContent || overlay.getAttribute("aria-label") || "");
-      if (duration !== null) return duration;
+      // YouTube may render the visible badge and a hidden copy together.
+      // Reading the entire overlay joins them into e.g. "24:4724:47".
+      const candidates = [...overlay.querySelectorAll(".ytBadgeShapeText, .yt-badge-shape__text, #text"), overlay];
+      for (const candidate of candidates) {
+        const duration = parseDuration(candidate.textContent || candidate.getAttribute("aria-label") || "");
+        if (duration !== null) return duration;
+      }
     }
     return null;
   }
@@ -198,6 +203,7 @@
     globalThis.TubeOrderRemoved?.sync({ renderer: list.closest(LIST_RENDERER), list, noticeHost,
       complete, onChange: checkOrder });
     notice.update({ ...status, count: videos.length, order: preferredOrder, disorder,
+      durationsUnavailable: videos.length > 0 && videos.every(video => video.duration === null),
       historyOpen: globalThis.TubeOrderRemoved?.isOpen() || false,
       complete });
   }
@@ -505,6 +511,9 @@
       const videos = await loadAll(activeJob);
       assertActive(activeJob);
       rememberEntries(false);
+      if (videos.length && videos.every(video => video.duration === null)) {
+        throw new Error("Não consegui ler a duração dos vídeos. A ordem não foi alterada.");
+      }
       const target = sortVideos(videos, order);
       const currentIds = videos.map((video) => video.id);
       const targetIds = target.map((video) => video.id);

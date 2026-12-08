@@ -64,6 +64,31 @@ async function sort(page,order) {
   await command(page,{type:'TUBEORDER_SORT',order});
 }
 
+for (const url of [
+  'https://www.youtube.com/playlist?list=WL&modernbadge=1&batch=1',
+  'https://www.youtube.com/watch?v=short000001&list=WL&watchpanel=1&modernbadge=1&batch=1',
+]) {
+  test(`organiza durações duplicadas no novo formato: ${url.includes('watch?') ? 'player' : 'playlist'}`, async () => {
+    await worker.evaluate(() => chrome.storage.local.set({lastOrder:'asc'}));
+    const page = await context.newPage();
+    await page.goto(url);
+    await phase(page,'done');
+    expect(await ids(page)).toEqual(['short000001','medium00001','tie00000001','long0000001','private0001']);
+    await page.close();
+  });
+}
+
+test('não informa sucesso nem move vídeos quando nenhuma duração é reconhecida', async () => {
+  const page = await context.newPage();
+  await page.goto('https://www.youtube.com/watch?v=short000001&list=WL&watchpanel=1&batch=1&missingdurations=1');
+  await phase(page,'error');
+  const status = await readStatus(page);
+  expect(status.detail).toMatch(/Não consegui ler a duração/);
+  expect(await page.evaluate(() => fixtureDropCalls.length)).toBe(0);
+  await expect(page.locator('#tubeorder-notice').getByRole('status')).toContainText('Falha ao organizar');
+  await page.close();
+});
+
 test('salva ordem crescente e decrescente sem painel permanente e libera a página ao concluir', async () => {
   const page=await open();
   expect(await ids(page)).toEqual(['short000001','medium00001','tie00000001','long0000001','private0001']);

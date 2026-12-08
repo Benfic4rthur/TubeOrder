@@ -309,19 +309,20 @@
       update(status = {}) {
         if (destroyed) return;
         const disorder = Boolean(status.disorder);
+        const unavailable = Boolean(status.durationsUnavailable);
         currentOrder = status.order || currentOrder;
         for (const button of buttons) {
           button.disabled = Boolean(status.busy) || status.count === 0;
-          if (button.dataset.order) button.setAttribute("aria-pressed", String(!disorder && status.order === button.dataset.order));
+          if (button.dataset.order) button.setAttribute("aria-pressed", String(!unavailable && !disorder && status.order === button.dataset.order));
           else button.title = `TubeOrder — Reorganizar: ${currentOrder === "desc" ? "longos" : "curtos"} primeiro`;
         }
         const empty = status.count === 0;
-        const organized = !empty && !disorder && Boolean(status.complete) && status.phase !== "error";
-        message.textContent = status.phase === "error" ? "Falha ao organizar" : empty ? "Lista vazia" : disorder ? "Vídeos desorganizados" : organized ? "Vídeos organizados" : "Itens carregados em ordem";
+        const organized = !empty && !unavailable && !disorder && Boolean(status.complete) && status.phase !== "error";
+        message.textContent = status.phase === "error" ? "Falha ao organizar" : empty ? "Lista vazia" : unavailable ? "Durações indisponíveis" : disorder ? "Vídeos desorganizados" : organized ? "Vídeos organizados" : "Itens carregados em ordem";
         statusLine.title = status.phase === "error" ? `Falha ao organizar: ${status.detail || status.message}` : message.textContent;
-        statusLine.classList.toggle("disorder", !empty && (disorder || status.phase === "error"));
+        statusLine.classList.toggle("disorder", !empty && (unavailable || disorder || status.phase === "error"));
         statusLine.classList.toggle("organized", organized);
-        const badOrder = !empty && (disorder || status.phase === "error");
+        const badOrder = !empty && (unavailable || disorder || status.phase === "error");
         mark.textContent = organized ? "✓" : badOrder ? "×" : "";
         mark.hidden = !organized && !badOrder;
         history.disabled = Boolean(status.busy);

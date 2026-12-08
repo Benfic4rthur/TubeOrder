@@ -132,7 +132,11 @@ body{margin:0;padding:80px 32px;font:16px Arial;background:#0f0f0f;color:white}y
     const row = document.createElement(rowTag);
     row.dataset.id = video.id;
     const withoutBlock=parameters.has('noblock');
-    row.innerHTML = `<div id="meta"><a id="video-title" href="/watch?v=${video.id}&list=WL&index=${order.indexOf(video.id)+1}">Vídeo ${video.id}</a><ytd-thumbnail-overlay-time-status-renderer><span id="text">${video.duration}</span></ytd-thumbnail-overlay-time-status-renderer><span id="byline-container"${withoutBlock?' style="display:flex;flex-direction:column;align-items:stretch;width:280px"':''}><span class="fixture-channel-name">Canal de exemplo</span>${withoutBlock?'':'<button class="fixture-block">Bloquear</button>'}</span></div><div id="menu"><button aria-label="Menu de ações">⋮</button></div>`;
+    const time = parameters.has('missingdurations') ? '' : video.duration;
+    const badge = parameters.has('modernbadge')
+      ? `<badge-shape role="img"><div class="ytBadgeShapeText" aria-hidden="true">${time}</div></badge-shape><div hidden>${time}</div>`
+      : `<span id="text">${time}</span>`;
+    row.innerHTML = `<div id="meta"><a id="video-title" href="/watch?v=${video.id}&list=WL&index=${order.indexOf(video.id)+1}">Vídeo ${video.id}</a><ytd-thumbnail-overlay-time-status-renderer>${badge}</ytd-thumbnail-overlay-time-status-renderer><span id="byline-container"${withoutBlock?' style="display:flex;flex-direction:column;align-items:stretch;width:280px"':''}><span class="fixture-channel-name">Canal de exemplo</span>${withoutBlock?'':'<button class="fixture-block">Bloquear</button>'}</span></div><div id="menu"><button aria-label="Menu de ações">⋮</button></div>`;
     if (batch) row.data = {
       videoId:video.id, ...(watchPanel ? {playlistSetVideoId:`set-${video.id}`} : {setVideoId:`set-${video.id}`}),
       menu:{menuRenderer:{items:[{menuServiceItemRenderer:{serviceEndpoint:{
