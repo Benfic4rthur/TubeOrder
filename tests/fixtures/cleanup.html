@@ -26,7 +26,7 @@ body{background:#15151a;color:white;font:16px Arial;padding:20px}ytd-masthead,yt
   video.play=()=>{state.paused=false;return Promise.resolve();};
   video.pause=()=>{state.paused=true;video.dispatchEvent(new Event('pause'));};
   video.playbackRate=1.25;
-  player.getVideoData=()=>({video_id:state.id,title:'Fixture video',isLive:false,isUpcoming:false,isPlayable:true,length_seconds:String(metadataDuration(state.id))});
+  player.getVideoData=()=>({video_id:state.id,title:'Fixture video',isLive:false,isUpcoming:false,isPlayable:true,...(parameters.has('modernbadge')?{}:{length_seconds:String(metadataDuration(state.id))})});
   player.getPlaylist=()=>[...playlist];
   player.getPlaylistId=()=>new URL(location.href).searchParams.get('list');
   player.getPlaylistIndex=()=>playlist.indexOf(state.id);
@@ -47,7 +47,8 @@ body{background:#15151a;color:white;font:16px Arial;padding:20px}ytd-masthead,yt
         playlistEditEndpoint:{playlistId:'WL',actions:[{action:'ACTION_REMOVE_VIDEO',setVideoId}],clientActions:[{playlistRemoveVideosAction:{setVideoIds:[setVideoId]}}]}
       }}}]}}
     };
-    row.innerHTML=`<a id="video-title" href="/watch?v=${id}&list=WL">${id}</a><ytd-thumbnail-overlay-time-status-renderer>${time}</ytd-thumbnail-overlay-time-status-renderer>`;
+    const badge=parameters.has('modernbadge')?`<badge-shape><div class="ytBadgeShapeText" aria-hidden="true">${time}</div></badge-shape><div hidden>${time}</div>`:time;
+    row.innerHTML=`<a id="video-title" href="/watch?v=${id}&list=WL">${id}</a><ytd-thumbnail-overlay-time-status-renderer>${badge}</ytd-thumbnail-overlay-time-status-renderer>`;
     list.append(row);
   }
   const contents=()=>Array.from(list.children,row=>({playlistPanelVideoRenderer:row.data}));

@@ -67,6 +67,17 @@ async function regressionNotice(page){
   await expect(notice(page)).toBeVisible({timeout:800});
 }
 
+test('final completo com duração no novo badge remove o anterior após o aviso',async()=>{
+  const page=await open('&native=1&modernbadge=1');
+  await page.evaluate(()=>{cleanupFixture.finish();cleanupFixture.navigate();});
+  await regressionNotice(page);
+  expect(await count(page)).toBe(0);
+  await approve(page);
+  await expect.poll(()=>page.evaluate(()=>cleanupFixture.results.find(result=>result.type==='done')?.serverConfirmed)).toBe(true);
+  await expect(page.locator('[data-id="old00000001"]')).toHaveCount(0);
+  await expect(page.locator('[data-id="next0000001"]')).toHaveCount(1);
+});
+
 test('retomar um vídeo e avançar aos 90% não exige assistir tudo de novo na mesma aba',async()=>{
   const page=await open('&native=1');
   await page.evaluate(()=>{cleanupFixture.watch([[70,90]],90);cleanupFixture.navigate();});

@@ -41,9 +41,23 @@
     const raw = Number(ctx.videoData.length_seconds || ctx.videoData.lengthSeconds || ctx.videoData.durationSeconds);
     if (Number.isFinite(raw) && raw > 0) return raw;
     const length = rowData(row)?.lengthText;
-    const text = length?.simpleText || length?.runs?.map(run => run.text).join("") || row?.querySelector("ytd-thumbnail-overlay-time-status-renderer, .yt-badge-shape__text")?.textContent || "";
-    const match = text.match(/(?:^|[^\d:])(\d+:\d{2}(?::\d{2})?)(?![\d:])/);
-    return match ? match[1].split(":").map(Number).reduce((total, part) => total * 60 + part, 0) : null;
+    const texts = [length?.simpleText, length?.runs?.map(run => run.text).join("")];
+    for (const overlay of row?.querySelectorAll("ytd-thumbnail-overlay-time-status-renderer, yt-thumbnail-badge-view-model, .ytBadgeShapeText, .yt-badge-shape__text") || []) {
+      // Read each duration separately: the modern badge and its hidden copy
+      // otherwise become one unparseable string, such as "15:0415:04".
+      for (const node of [...overlay.querySelectorAll(".ytBadgeShapeText, .yt-badge-shape__text, #text"), overlay]) {
+        texts.push(node.textContent, node.getAttribute("aria-label"));
+      }
+    }
+    for (const text of texts) {
+      const match = text?.match(/(?:^|[^\d:])(\d+:\d{2}(?::\d{2})?)(?![\d:])/);
+      if (!match) continue;
+      const parts = match[1].split(":").map(Number);
+      if (parts.slice(1).some(part => part > 59)) continue;
+      const duration = parts.reduce((total, part) => total * 60 + part, 0);
+      if (duration > 0) return duration;
+    }
+    return null;
   }
 
   function rangesFor(media) {
